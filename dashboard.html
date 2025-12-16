@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TheDos – Live Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    background: radial-gradient(circle at top, #0a0f1f, #000000);
+    color: #00ffe1;
+    font-family: "Orbitron", monospace;
+}
+
+h2 {
+    color: #00ffe1;
+    text-shadow: 0 0 10px #00ffe1;
+}
+
+.card {
+    background: rgba(0, 255, 225, 0.05);
+    border: 1px solid rgba(0, 255, 225, 0.2);
+    box-shadow: 0 0 20px rgba(0, 255, 225, 0.15);
+    padding: 15px;
+    margin: 10px;
+    border-radius: 10px;
+}
+
+.status-normal {
+    color: #00ff7f;
+}
+
+.status-attack {
+    color: #ff004c;
+    text-shadow: 0 0 10px #ff004c;
+}
+
+canvas {
+    background: rgba(0,0,0,0.6);
+    border-radius: 10px;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<h2 style="margin-left:15px;">TheDos – Live Dashboard</h2>
+
+<!-- NAVIGATION -->
+<div class="nav">
+    <a href="/">Dashboard</a>
+    <a href="/config">Configuration</a>
+</div>
+
+<!-- STATUS CARD -->
+<div class="card">
+<b>Status:</b>
+<span class="{{ 'status-attack' if snapshot.status == 'ATTACK' else 'status-normal' }}">
+  {{ snapshot.status }}
+</span>
+
+    <b>Attack Type:</b> {{ snapshot.attack_type }} <br>
+    <b>Interface:</b> {{ snapshot.interface }} <br>
+    <b>PPS:</b> {{ snapshot.pps }}
+</div>
+
+<!-- GRAPH -->
+<div class="card">
+    <canvas id="ppsChart"></canvas>
+</div>
+
+<script>
+let ctx = document.getElementById("ppsChart").getContext("2d");
+
+let chart = new Chart(ctx, {
+    type: "line",
+    data: {
+        labels: [],
+        datasets: [{
+            label: "Packets/sec",
+            data: [],
+            borderColor: "#00e5ff",
+            fill: false,
+            tension: 0.2
+        }]
+    },
+    options: {
+        animation: false,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+async function updateChart() {
+    let res = await fetch("/api/stats");
+    let data = await res.json();
+
+    let t = new Date().toLocaleTimeString();
+
+    chart.data.labels.push(t);
+    chart.data.datasets[0].data.push(data.pps);
+
+    if (chart.data.labels.length > 20) {
+        chart.data.labels.shift();
+        chart.data.datasets[0].data.shift();
+    }
+
+    chart.update();
+}
+
+setInterval(updateChart, 1000);
+</script>
+
+</body>
+</html>
