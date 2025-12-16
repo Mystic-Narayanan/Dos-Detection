@@ -1,0 +1,9 @@
+{
+  "interface": "eth0",
+  "window_seconds": 5,
+  "max_pkts_per_sec": 5000,
+  "max_syn_per_sec": 200,
+  "max_icmp_per_sec": 300,
+  "max_udp_per_sec": 400,
+  "max_unique_src_ips": 50
+}

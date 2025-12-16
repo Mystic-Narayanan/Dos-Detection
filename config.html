@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TheDos – Configuration</title>
+    <style>
+        body {
+            background:#0e0e0e;
+            color:#eaeaea;
+            font-family: Arial;
+        }
+        .card {
+            background:#1b1b1b;
+            padding:20px;
+            margin:20px;
+            border-radius:8px;
+        }
+        a {
+            color:#00e5ff;
+            text-decoration:none;
+        }
+    </style>
+</head>
+<body>
+
+<h2>TheDos – Configuration</h2>
+
+<div class="card">
+<pre>{{ config | tojson(indent=2) }}</pre>
+</div>
+
+<a href="/">⬅ Back to Dashboard</a>
+
+</body>
+</html>
